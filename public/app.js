@@ -1471,6 +1471,15 @@ setInterval(async () => {
   finally { summaryRefreshInFlight = false }
 }, 5000)
 
+// Vẽ lại trang AI nhưng giữ vị trí cuộn của trang, và cuộn khung chat xuống tin mới nhất (render() mặc định cuộn lên đầu).
+function renderAiKeepScroll() {
+  const y = window.scrollY
+  render()
+  window.scrollTo({ top: y })
+  const log = document.querySelector("#aiLog")
+  if (log) log.scrollTop = log.scrollHeight
+}
+
 async function loadAi(rerender = true) {
   try {
     const [status, history] = await Promise.all([apiFetch("/api/ai/status"), apiFetch("/api/ai/history")])
@@ -1482,7 +1491,7 @@ async function loadAi(rerender = true) {
   if (rerender && currentPage === "ai") {
     // Loading history must not erase a question typed while the request was pending.
     const draft = document.querySelector("#aiInput")?.value || ""
-    render()
+    renderAiKeepScroll()
     const input = document.querySelector("#aiInput")
     if (input && !aiBusy) input.value = draft
   }
@@ -1497,7 +1506,7 @@ async function sendAiMessage(event) {
   if (!usesBackend || !apiAuth) return showToast("Vui lòng đăng nhập để dùng Trợ lý AI.")
   aiBusy = true
   aiMessages.push({ sender: "USER", status: "OK", content: message, createdAt: new Date().toISOString() })
-  render()
+  renderAiKeepScroll()
   try {
     const result = await apiFetch("/api/ai/chat", { method: "POST", body: JSON.stringify({ message }) })
     aiMessages.pop()
@@ -1508,7 +1517,7 @@ async function sendAiMessage(event) {
     aiMessages.push({ sender: "ASSISTANT", status: "ERROR", content: err.message, createdAt: new Date().toISOString() })
   } finally {
     aiBusy = false
-    if (currentPage === "ai") render()
+    if (currentPage === "ai") renderAiKeepScroll()
   }
 }
 
