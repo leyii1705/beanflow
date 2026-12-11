@@ -144,3 +144,6 @@
 *.stl                filter=lfs diff=lfs merge=lfs -text
 *.nc                 filter=lfs diff=lfs merge=lfs -text
 *.mat                filter=lfs diff=lfs merge=lfs -text
+
+# Anh san pham mau: luu truc tiep (khong LFS) de Render/Docker build lay duoc anh that
+seed-images/products/*.png -filter -diff -merge -text

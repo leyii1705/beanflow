@@ -16,6 +16,8 @@ FROM eclipse-temurin:17-jre
 WORKDIR /app
 COPY --from=build /src/backend/target/beanflow-next.jar /app/app.jar
 RUN mkdir -p /app/uploads/products
+# Anh san pham mau (khop duong dan /uploads/products/... trong DB)
+COPY seed-images/products/ /app/uploads/products/
 
 # Mac dinh cho moi truong deploy (Render). Co the ghi de bang bien moi truong tren Render.
 ENV TZ=Asia/Ho_Chi_Minh \
