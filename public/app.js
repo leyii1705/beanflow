@@ -426,6 +426,7 @@ function render() {
 
 function navigate(page) {
   if (loggedInRole && !canSell() && ["dashboard", "pos", "reports"].includes(page)) return
+  if (loggedInRole === "CASHIER" && CASHIER_HIDDEN_PAGES.includes(page)) return
   currentPage = page
   if (usesBackend && apiAuth) {
     if (page === "reports") loadReport()
@@ -783,6 +784,7 @@ function genericFormHandler(message) {
 let internalQrEnabled = false
 let qrUnavailableText = "Chuyển khoản QR chưa khả dụng"
 // Phân quyền giao diện (backend vẫn kiểm tra từng API): bán hàng/báo cáo = quản lý, thu ngân, phục vụ; pha chế/xuất kho = quản lý, pha chế, phục vụ.
+const CASHIER_HIDDEN_PAGES = ["menu", "inventory", "bar", "recipes"]
 const canSell = () => ["MANAGER", "CASHIER", "SERVER"].includes(loggedInRole)
 const canPrepareOrders = () => ["MANAGER", "BARISTA", "SERVER"].includes(loggedInRole)
 const canStockOut = canPrepareOrders
@@ -1188,6 +1190,7 @@ function updateAdvancedMenuRole(role) {
   const hiddenPages = []
   if (loggedInRole && !canSell()) hiddenPages.push("dashboard", "pos", "reports")
   if (loggedInRole && !isManager) hiddenPages.push("employees")
+  if (loggedInRole === "CASHIER") hiddenPages.push(...CASHIER_HIDDEN_PAGES) // Thu ngân chỉ bán hàng, xem đơn và doanh thu
   document.querySelectorAll(".nav-item").forEach(item => { item.hidden = hiddenPages.includes(item.dataset.page) })
   if (hiddenPages.includes(currentPage)) currentPage = "orders"
 }
