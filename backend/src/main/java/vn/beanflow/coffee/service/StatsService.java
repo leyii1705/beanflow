@@ -48,7 +48,7 @@ public class StatsService {
     public record Totals(long orderCount, long itemsSold, BigDecimal revenue, BigDecimal averageOrderValue) {}
     public record SeriesPoint(String label, BigDecimal revenue, long orders) {}
     public record InternalQrTotals(long orderCount, BigDecimal amount) {}
-    public record RecordedSales(long orderCount, BigDecimal amount, BigDecimal realRevenue, BigDecimal internalQrAmount, BigDecimal testAmount) {}
+    public record RecordedSales(long orderCount, BigDecimal amount, BigDecimal realRevenue, BigDecimal internalQrAmount, BigDecimal testAmount, long itemsSold) {}
     public record CostCoverage(long totalOrderCount, long completeOrderCount, long missingOrderCount,
                                BigDecimal completeSales, BigDecimal missingSales, List<Long> missingOrderIds) {}
     private record InternalQrEvent(Long orderId, LocalDateTime confirmedAt, BigDecimal amount) {}
@@ -279,8 +279,8 @@ public class StatsService {
                 realSeries, top, slow, sizes, usageList,
                 viewer.canSeeStock() ? stock() : null, viewer.canSeeStock() ? movements(r[0], r[1]) : null,
                 gross.revenue(),refundedAmount, qr, previousQr, qrSeries,
-                new RecordedSales(current.orderCount()+qr.orderCount(),current.revenue().add(qr.amount()),current.revenue().subtract(testAmount),qr.amount(),testAmount),
-                new RecordedSales(previous.orderCount()+previousQr.orderCount(),previous.revenue().add(previousQr.amount()),previous.revenue().subtract(previousTestAmount),previousQr.amount(),previousTestAmount),recordedSeries);
+                new RecordedSales(current.orderCount()+qr.orderCount(),current.revenue().add(qr.amount()),current.revenue().subtract(testAmount),qr.amount(),testAmount,current.itemsSold()+qrItemCount(qrEvents)),
+                new RecordedSales(previous.orderCount()+previousQr.orderCount(),previous.revenue().add(previousQr.amount()),previous.revenue().subtract(previousTestAmount),previousQr.amount(),previousTestAmount,previous.itemsSold()+qrItemCount(previousQrEvents)),recordedSeries);
     }
 
     /** A QR acknowledgement is an internal value, never a bank receipt or real revenue. */
@@ -293,6 +293,15 @@ public class StatsService {
                 "order by q.order_id, q.confirmed_at, q.id) confirmed " +
                 "where confirmed_at >= ? and confirmed_at < ?", (rs, row) ->
                 new InternalQrEvent(rs.getLong("order_id"), rs.getObject("confirmed_at", LocalDateTime.class), rs.getBigDecimal("amount")), start, end);
+    }
+
+    /** Tổng số món/ly của các đơn QR đã xác nhận nội bộ trong kỳ. */
+    private long qrItemCount(List<InternalQrEvent> events) {
+        if (events.isEmpty()) return 0;
+        String marks = String.join(",", java.util.Collections.nCopies(events.size(), "?"));
+        Long n = jdbc.queryForObject("select coalesce(sum(quantity),0) from order_items where order_id in (" + marks + ")", Long.class,
+                events.stream().map(InternalQrEvent::orderId).toArray());
+        return n == null ? 0 : n;
     }
 
     private static InternalQrTotals internalQrTotals(List<InternalQrEvent> events) {

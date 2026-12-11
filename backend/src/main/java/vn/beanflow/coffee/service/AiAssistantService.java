@@ -267,8 +267,9 @@ public class AiAssistantService {
         StatsService.Summary s = stats.summary(period, date, viewer);
         StatsService.Totals t = s.current();
         long orderCount = s.recorded() == null ? t.orderCount() : s.recorded().orderCount();
+        long itemsSold = s.recorded() == null ? t.itemsSold() : s.recorded().itemsSold();
         return s.label() + ":\n- Doanh thu: " + money(recordedRevenue(s)) + "\n- Số đơn đã thanh toán: " + orderCount
-                + "\n- Số món/ly bán ra: " + t.itemsSold()
+                + "\n- Số món/ly bán ra: " + itemsSold
                 + "\n(Số liệu trực tiếp từ PostgreSQL, cùng nguồn với Dashboard/Báo cáo; chỉ tính đơn đã thanh toán thành công.)";
     }
 
