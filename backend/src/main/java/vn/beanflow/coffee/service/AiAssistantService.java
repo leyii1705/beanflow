@@ -373,6 +373,11 @@ public class AiAssistantService {
     static class AiException extends RuntimeException { AiException(String m) { super(m); } }
 
     private String callGemini(List<AiChatMessage> history, String question, String dataJson, Employee.Role role) throws Exception {
+        return callGemini(history, question, dataJson, role, 0);
+    }
+
+    /** attempt: số lần đã thử lại khi Gemini báo 500/503 (quá tải tạm thời). */
+    private String callGemini(List<AiChatMessage> history, String question, String dataJson, Employee.Role role, int attempt) throws Exception {
         ObjectNode body = objectMapper.createObjectNode();
         body.putObject("systemInstruction").putArray("parts").addObject().put("text", SYSTEM);
         ArrayNode contents = body.putArray("contents");
@@ -415,7 +420,13 @@ public class AiAssistantService {
         if (code == 400 && useThinking && response.body() != null && response.body().toLowerCase(Locale.ROOT).contains("thinking")) {
             thinkingSupported = false;
             log.warn("Tro ly AI: model {} khong ho tro thinkingLevel, tat tham so nay.", model);
-            return callGemini(history, question, dataJson, role);
+            return callGemini(history, question, dataJson, role, attempt);
+        }
+        // 500/503 thường chỉ là quá tải tạm thời: chờ ngắn rồi thử lại tối đa 2 lần trước khi báo lỗi.
+        if ((code == 500 || code == 503) && attempt < 2) {
+            log.warn("Tro ly AI: Gemini tra ve {}, thu lai lan {}.", code, attempt + 1);
+            Thread.sleep(1500L * (attempt + 1));
+            return callGemini(history, question, dataJson, role, attempt + 1);
         }
         if (code == 429) throw new AiException("[Giới hạn 429] Gemini API đang giới hạn lượt gọi hoặc hết hạn mức. Vui lòng thử lại sau ít phút.");
         if (code == 500 || code == 503) throw new AiException("[Gemini quá tải " + code + "] Máy chủ Gemini đang bận. Vui lòng thử lại sau.");
