@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="BeanFlow - Hệ thống quản lý vận hành tiệm cà phê"
+    />
+    <title>BeanFlow | Quản lý tiệm cà phê</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=DM+Serif+Display&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css?v=20261114-xuatkho" />
+  </head>
+  <body>
+    <svg aria-hidden="true" class="svg-sprite">
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+      <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1"/><circle cx="19" cy="20" r="1"/><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 8H7"/></symbol>
+      <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 3v18l3-2 3 2 3-2 3 2 2-1.4V3l-3 2-3-2-3 2-3-2-2 1.4Z"/><path d="M9 9h6M9 13h6"/></symbol>
+      <symbol id="i-coffee" viewBox="0 0 24 24"><path d="M5 8h12v6a6 6 0 0 1-6 6 6 6 0 0 1-6-6Z"/><path d="M17 10h1a3 3 0 0 1 0 6h-2M8 2v3M12 2v3"/></symbol>
+      <symbol id="i-box" viewBox="0 0 24 24"><path d="m21 8-9 5-9-5 9-5 9 5Z"/><path d="m3 8 9 5v9l-9-5ZM21 8l-9 5v9l9-5Z"/></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M18 15a6 6 0 0 1 4 6"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19V2"/></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H3v-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.6V3h4v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 9v5M12 18h.01"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z"/></symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M15 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></symbol>
+    </svg>
+
+    <div class="mobile-backdrop" id="mobileBackdrop"></div>
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="BeanFlow">
+        <span class="brand-mark"><svg><use href="#i-coffee"></use></svg></span>
+        <span><b>BeanFlow</b><small>COFFEE MANAGEMENT</small></span>
+      </a>
+      <nav class="nav" aria-label="Điều hướng chính">
+        <p>TỔNG QUAN</p>
+        <button class="nav-item active" data-page="dashboard"><svg><use href="#i-grid"></use></svg><span>Bảng điều khiển</span></button>
+        <p>VẬN HÀNH</p>
+        <button class="nav-item" data-page="pos"><svg><use href="#i-cart"></use></svg><span>Bán hàng</span><kbd>F2</kbd></button>
+        <button class="nav-item" data-page="orders"><svg><use href="#i-receipt"></use></svg><span>Đơn hàng</span><i hidden></i></button>
+        <p>QUẢN LÝ</p>
+        <button class="nav-item" data-page="menu"><svg><use href="#i-coffee"></use></svg><span>Thực đơn</span></button>
+        <button class="nav-item" data-page="inventory"><svg><use href="#i-box"></use></svg><span>Quản lý kho</span><em></em></button>
+        <button class="nav-item" data-page="bar"><svg><use href="#i-coffee"></use></svg><span>Khu pha chế</span></button>
+        <button class="nav-item" data-page="employees"><svg><use href="#i-users"></use></svg><span>Nhân viên</span></button>
+        <button class="nav-item" data-page="recipes"><svg><use href="#i-coffee"></use></svg><span>Công thức pha chế</span></button>
+        <button class="nav-item" data-page="reports"><svg><use href="#i-chart"></use></svg><span>Báo cáo</span></button>
+        <button class="nav-item" data-page="ai"><svg><use href="#i-spark"></use></svg><span>Trợ lý AI</span></button>
+        <p>CẤU HÌNH</p>
+        <button class="nav-item" data-page="settings"><svg><use href="#i-settings"></use></svg><span>Cài đặt</span></button>
+      </nav>
+      <div class="profile">
+        <div class="avatar" aria-hidden="true">QL</div>
+        <span><b>Quản lý</b></span>
+        <button title="Đăng xuất"><svg><use href="#i-logout"></use></svg></button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn mobile-menu" id="mobileMenu" aria-label="Mở menu"><svg><use href="#i-menu"></use></svg></button>
+        <div class="store-switcher"><small>CỬA HÀNG</small><button>BeanFlow • Lê Văn Sỹ <span>⌄</span></button></div>
+      </header>
+      <section id="appContent" class="content"></section>
+    </main>
+
+    <div class="modal-wrap" id="modalWrap" aria-hidden="true">
+      <div class="modal-backdrop" data-close-modal></div>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <button class="modal-close" data-close-modal aria-label="Đóng"><svg><use href="#i-x"></use></svg></button>
+        <div id="modalContent"></div>
+      </div>
+    </div>
+    <div class="toast" id="toast"><span><svg><use href="#i-check"></use></svg></span><div><b>Thành công</b><p></p></div></div>
+    <script src="/app.js?v=20261114-xuatkho"></script>
+
+</body>
+</html>

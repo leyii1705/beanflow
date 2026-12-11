@@ -1,0 +1,34 @@
+# Bi mat - khong bao gio dua vao image
+.env
+.env.*
+!.env.example
+
+# Build / IDE / VCS
+.git
+.github
+.idea
+.vscode
+.mise.toml
+**/target/
+node_modules
+*.log
+
+# Khong can cho build
+backups
+runtime
+uploads
+cost_snapshot_work
+tools
+database
+*.docx
+*.cmd
+docker-compose.yml
+Dockerfile
+.dockerignore
+README.md
+AGENTS.md
+CLAUDE.md
+DEPLOY.md
+package.json
+package-lock.json
+pnpm-lock.yaml

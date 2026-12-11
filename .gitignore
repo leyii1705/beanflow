@@ -1,0 +1,19 @@
+# Bi mat - KHONG day len GitHub
+.env
+.env.*
+!.env.example
+
+# Build / IDE
+**/target/
+node_modules/
+.idea/
+.vscode/
+*.log
+
+# Du lieu va ban sao luu cuc bo
+backups/
+runtime/
+uploads/
+cost_snapshot_work/
+*.docx
+*.jar

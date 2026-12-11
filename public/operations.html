@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BeanFlow · Vận hành nâng cao</title><link rel="stylesheet" href="/styles.css"><style>body{background:#f5f4ef;color:#21382c;font-family:system-ui,sans-serif;margin:0}.ops{max-width:1200px;margin:25px auto;padding:20px}header{display:flex;justify-content:space-between;align-items:center;gap:12px}nav{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0}nav button,.action{border:0;background:#1f503a;color:white;padding:11px 15px;border-radius:9px;cursor:pointer}nav button{background:#e4e9df;color:#254034}nav button.active{background:#1f503a;color:white}section{display:none;background:white;border:1px solid #e1e4dd;padding:20px;border-radius:14px;margin-bottom:20px}section.active{display:block}.row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}input,select,textarea{min-width:140px;padding:11px;border:1px solid #cad3cb;border-radius:8px;flex:1}textarea{min-width:250px}button{cursor:pointer}table{width:100%;border-collapse:collapse;overflow:auto}th,td{border-bottom:1px solid #e9eee8;text-align:left;padding:10px;font-size:14px}th{background:#f3f6f1}small{color:#67776a}#alert{padding:10px;border-radius:8px;display:none;margin:10px 0;background:#fff5e1}#alert.error{background:#ffeded;color:#a12222}.scroll{overflow-x:auto}h2{margin:0 0 14px}a{color:#1d6345}label{display:block;font-size:12px;color:#536456}form{margin:16px 0}.metrics{display:flex;gap:12px;flex-wrap:wrap}.metric{border:1px solid #e1e6e0;padding:15px;border-radius:12px;background:#f6f8f5}code{white-space:pre-wrap}.hint{padding:12px;border-left:3px solid #45815f;background:#f4f9f5}@media(max-width:700px){.ops{padding:10px}header{display:block}table{min-width:660px}}
+/* Khi mở trong giao diện quản trị chính: không hiện header, tab, form đăng nhập thứ hai */
+body.embedded-operations { background: white; }
+body.embedded-operations .ops { max-width: none; margin: 0; padding: 18px; }
+body.embedded-operations .ops > header,
+body.embedded-operations .ops > .row:first-of-type,
+body.embedded-operations #nav { display: none !important; }
+body.embedded-operations section { border: none; border-radius: 0; padding: 5px 0 18px; }
+body.embedded-operations input,body.embedded-operations select,body.embedded-operations textarea{max-width:100%}
+body.embedded-operations .scroll{max-width:100%}
+body.embedded-operations #alert{margin:0 0 12px}
+.chip{display:inline-block;margin:2px 6px 2px 0;padding:5px 9px;border-radius:999px;border:1px solid #cfd8cf;background:#f6f8f5;font-size:12px;color:#254034;cursor:pointer}.chip.ok{background:#e6f2ea;border-color:#9cc5ab}.chip.warn{background:#fff5e1;border-color:#e8c98a}.chip.missing{background:#ffeded;border-color:#e4a5a5;color:#8d2323}
+#recipeForm label select{display:block;width:100%;margin-top:4px}
+.recipe-lines input,.recipe-lines select{width:100%;min-width:0}.recipe-lines td{vertical-align:middle}.ingredients-cell{font-size:13px;color:#3d5246}
+.recipe-size-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px;margin-top:12px}
+.recipe-size-card{border:1px solid #e1e6e0;border-radius:12px;padding:14px;background:#fbfcfa}.recipe-size-card h4{margin:0 0 6px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.recipe-size-card .problems{color:#8d2323;font-size:12px;margin:4px 0}.recipe-size-card table th,.recipe-size-card table td{padding:6px;font-size:13px}
+.recipe-size-card select,.recipe-size-card input{min-width:0;width:100%;padding:7px}.recipe-ref{border:1px dashed #cfd8cf;border-radius:10px;padding:10px 12px;background:#f6f8f5;font-size:13px;margin-top:10px}
+</style></head>
+<body><main class="ops"><header><div><h1>☕ BeanFlow <small>· Trung tâm vận hành</small></h1><p>Nghiệp vụ được lưu qua Spring Boot + PostgreSQL · Không dùng số liệu giả trên trang này</p></div><a href="/">← Giao diện cũ</a></header>
+<div class="row"><input id="username" placeholder="Tài khoản" value="manager" autocomplete="username"><input id="password" type="password" placeholder="Mật khẩu" autocomplete="current-password"><button class="action" onclick="login()">Đăng nhập & tải dữ liệu</button><button onclick="logout()">Thoát</button></div><div id="alert" role="status"></div>
+<nav id="nav"><button class="active" data-page="recipes">Công thức</button></nav>
+<section id="recipes" class="active"><h2>Công thức pha chế</h2>
+<h3>Thiết lập công thức</h3>
+<div class="row"><label style="flex:1">Món<select id="recipeProduct"></select></label></div>
+<div id="recipeReference"></div>
+<div id="recipeEditors" class="recipe-size-grid"></div>
+</section>
+</main><script src="/operations.js"></script></body></html>
