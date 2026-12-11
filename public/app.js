@@ -343,7 +343,7 @@ function aiPage() {
   const samples = ["Doanh thu hôm nay so với hôm qua thế nào?", "Món nào bán chạy và bán chậm trong tuần này?", "Nguyên liệu nào ở khu pha chế sắp hết?", "So sánh tháng này với tháng trước"]
   return `${pageHead("TRỢ LÝ", "Trợ lý AI", "Hỏi đáp số liệu kinh doanh và kho bằng tiếng Việt. Trợ lý chỉ đọc dữ liệu, không thay đổi dữ liệu.")}
     <div class="card ai-card">
-      ${status && status.connection === "NOT_CONFIGURED" ? `<p class="setting-note">Lỗi cấu hình hiện tại: máy chủ chưa nạp <b>GEMINI_API_KEY</b>. Kiểm tra file .env rồi khởi động lại bằng run.cmd --production.</p>` : ""}
+      ${status && status.connection === "NOT_CONFIGURED" ? `<p class="setting-note">Lỗi cấu hình hiện tại: máy chủ chưa nạp <b>GEMINI_API_KEY</b>. Hãy cấu hình biến GEMINI_API_KEY (file .env khi chạy máy cá nhân, hoặc mục Environment trên Render) rồi khởi động lại.</p>` : ""}
       ${status && status.connection === "ERROR" ? `<p class="setting-note">Lỗi kết nối Gemini hiện tại: ${escapeHtml(status.connectionMessage || "không rõ")}</p>` : ""}
       <div class="ai-log" id="aiLog">${bubbles || `<div class="empty-state">Chưa có cuộc trò chuyện. Hãy thử một câu hỏi gợi ý bên dưới.</div>`}${aiBusy ? `<div class="ai-msg bot pending"><div>Đang phân tích số liệu...</div></div>` : ""}</div>
       <div class="tabs ai-samples">${samples.map((q) => `<button type="button" class="tab" data-ai-sample="${escapeHtml(q)}">${escapeHtml(q)}</button>`).join("")}</div>

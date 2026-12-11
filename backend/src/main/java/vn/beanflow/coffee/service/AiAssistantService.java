@@ -96,6 +96,7 @@ public class AiAssistantService {
                hoặc khóa bị ẩn do phân quyền), hãy nói rõ là chưa có/không đủ dữ liệu hoặc tài khoản không có quyền xem.
             2. Doanh thu chỉ gồm đơn đã thanh toán thành công (đã có trong DỮ_LIỆU). "orderCount" là số đơn,
                "itemsSold" là tổng số ly/món bán ra – không được nhầm hai số này.
+               Khi hỏi doanh thu, dùng "recorded"."amount" (tiền mặt + QR đã xác nhận, giống Bảng điều khiển); "current" chỉ gồm đơn tiền mặt.
             3. Kho có hai loại: "storage" = kho lưu trữ, "bar" = khu pha chế. Nguyên liệu chỉ trừ ở khu pha chế khi đơn Hoàn thành.
                Khi khu pha chế thấp, đề xuất XUẤT thêm từ kho lưu trữ; khi kho lưu trữ thấp, đề xuất NHẬP thêm.
             4. Bạn chỉ có quyền đọc. Không hứa hẹn hay hướng dẫn rằng bạn sẽ tự thêm/sửa/xóa dữ liệu, tạo đơn, nhập/xuất kho.
@@ -103,7 +104,7 @@ public class AiAssistantService {
             """;
 
     public Status status(String username) {
-        if (!configured()) { connection = "NOT_CONFIGURED"; connectionMessage = "Máy chủ chưa nạp GEMINI_API_KEY. Kiểm tra file .env rồi khởi động lại bằng run.cmd --production."; }
+        if (!configured()) { connection = "NOT_CONFIGURED"; connectionMessage = "Máy chủ chưa nạp GEMINI_API_KEY. Hãy cấu hình biến GEMINI_API_KEY (file .env khi chạy máy cá nhân, hoặc mục Environment khi chạy trên Render) rồi khởi động lại."; }
         else if (checkedAt == null || checkedAt.isBefore(LocalDateTime.now(StatsService.ZONE).minus(CHECK_TTL))) verifyConnection();
         return new Status(configured(), model, perMinute, remaining(username), connection, connectionMessage, checkedAt, serverStartedAt);
     }
@@ -154,7 +155,7 @@ public class AiAssistantService {
                 answer = message(username, AiChatMessage.Sender.ASSISTANT, AiChatMessage.Status.OK, direct);
             } else if (!configured()) {
                 answer = message(username, AiChatMessage.Sender.ASSISTANT, AiChatMessage.Status.ERROR,
-                        "Trợ lý AI chưa được cấu hình: máy chủ không nạp được GEMINI_API_KEY. Kiểm tra .env rồi khởi động lại bằng run.cmd --production.");
+                        "Trợ lý AI chưa được cấu hình: máy chủ không nạp được GEMINI_API_KEY. Hãy cấu hình biến GEMINI_API_KEY (file .env khi chạy máy cá nhân, hoặc mục Environment trên Render) rồi khởi động lại.");
             } else {
                 String reply;
                 AiChatMessage.Status st = AiChatMessage.Status.OK;
@@ -236,7 +237,7 @@ public class AiAssistantService {
             }
             if (q.contains("doanh thu") && q.contains("hôm nay") && q.contains("hôm qua")) {
                 var s = stats.summary(StatsService.Period.DAY, StatsService.today(), viewer);
-                return "Doanh thu thực thu hôm nay: " + money(s.current().revenue()) + "; hôm qua: " + money(s.previous().revenue()) + ".";
+                return "Doanh thu hôm nay: " + money(recordedRevenue(s)) + "; hôm qua: " + money(previousRecordedRevenue(s)) + " (gồm tiền mặt và QR đã xác nhận, giống Bảng điều khiển).";
             }
             if (q.contains("món") && (q.contains("bán chạy") || q.contains("bán chậm"))) {
                 var period = q.contains("tuần") ? StatsService.Period.WEEK : q.contains("tháng") ? StatsService.Period.MONTH : StatsService.Period.DAY;
@@ -265,9 +266,18 @@ public class AiAssistantService {
         else if (q.contains("năm")) return null;
         StatsService.Summary s = stats.summary(period, date, viewer);
         StatsService.Totals t = s.current();
-        return s.label() + ":\n- Doanh thu: " + money(t.revenue()) + "\n- Số đơn đã thanh toán: " + t.orderCount()
+        long orderCount = s.recorded() == null ? t.orderCount() : s.recorded().orderCount();
+        return s.label() + ":\n- Doanh thu: " + money(recordedRevenue(s)) + "\n- Số đơn đã thanh toán: " + orderCount
                 + "\n- Số món/ly bán ra: " + t.itemsSold()
                 + "\n(Số liệu trực tiếp từ PostgreSQL, cùng nguồn với Dashboard/Báo cáo; chỉ tính đơn đã thanh toán thành công.)";
+    }
+
+    /** Doanh thu ghi nhận = tiền mặt + QR đã xác nhận nội bộ (cùng số với Bảng điều khiển). */
+    private static java.math.BigDecimal recordedRevenue(StatsService.Summary s) {
+        return s.recorded() != null ? s.recorded().amount() : s.current().revenue();
+    }
+    private static java.math.BigDecimal previousRecordedRevenue(StatsService.Summary s) {
+        return s.previousRecorded() != null ? s.previousRecorded().amount() : s.previous().revenue();
     }
 
     private static String money(java.math.BigDecimal v) {
@@ -333,7 +343,9 @@ public class AiAssistantService {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("label", s.label());
         m.put("current", s.current());
+        m.put("recorded", s.recorded());
         m.put("previous", Map.of("label", s.previousLabel(), "totals", s.previous()));
+        m.put("previousRecorded", s.previousRecorded());
         return m;
     }
 
@@ -341,7 +353,9 @@ public class AiAssistantService {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("label", s.label());
         m.put("current", s.current());
+        m.put("recorded", s.recorded());
         m.put("previous", Map.of("label", s.previousLabel(), "totals", s.previous()));
+        m.put("previousRecorded", s.previousRecorded());
         m.put("cost", s.cost());
         m.put("profit", s.profit());
         m.put("costComplete", s.costComplete());
